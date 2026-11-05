@@ -1,3 +1,6 @@
+import type {z} from "zod"
+import type {delayFormSchema} from "./schemas.ts"
+
 export const flightStates = ["SCHEDULED", "DEPARTED", "LANDED"] as const
 
 export type FlightState = typeof flightStates[number]
@@ -5,6 +8,8 @@ export type FlightState = typeof flightStates[number]
 export const flightStateLabels = {SCHEDULED: "Scheduled", DEPARTED: "Departed", LANDED: "Landed"} as const
 
 export type DelayKind = "DEPARTURE" | "ARRIVAL"
+
+export const delayKindLabels = {DEPARTURE: "Departure", ARRIVAL: "Arrival"} as const
 
 // all times are ISO strings in UTC, as the backend sends them
 export interface FlightSummary {
@@ -34,6 +39,16 @@ export interface Delay {
 
 export interface Flight extends FlightSummary {
     delays: Delay[]
+}
+
+export type DelayFormData = z.infer<typeof delayFormSchema>
+
+// a delay keeps its kind and code, only the minutes and the description can be corrected
+export type DelayChange = Pick<Delay, "minutes" | "description">
+
+// the backend checks the same: departure delays are fixed once departed, arrival delays once landed
+export function canChangeDelays(state: FlightState, kind: DelayKind) {
+    return kind === "DEPARTURE" ? state === "SCHEDULED" : state !== "LANDED"
 }
 
 export interface FlightSearch {

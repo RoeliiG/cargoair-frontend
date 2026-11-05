@@ -1,8 +1,8 @@
-import {Box, Button, Divider, LinearProgress, Paper, Skeleton, Stack, Typography} from "@mui/material"
+import {Box, Button, Divider, LinearProgress, Skeleton, Stack, Typography} from "@mui/material"
 import {isAxiosError} from "axios"
 import {Link, useParams} from "react-router"
 import {ErrorState} from "../components/ui/ErrorState.tsx"
-import {DelayTable} from "../components/flights/DelayTable.tsx"
+import {DelayPanel} from "../components/flights/DelayPanel/DelayPanel.tsx"
 import {FlightStateChip} from "../components/flights/FlightStateChip.tsx"
 import {MovementPanel} from "../components/flights/MovementPanel.tsx"
 import {useDelayCodes} from "../hooks/useDelayCodes.ts"
@@ -47,8 +47,6 @@ export function FlightDetailPage() {
         )
     }
 
-    const departureDelays = flight.delays.filter(delay => delay.kind === "DEPARTURE").length
-
     return (
         <Stack spacing={3}>
             <Box>
@@ -82,17 +80,7 @@ export function FlightDetailPage() {
                                estimated={flight.eta} actual={flight.ata} notYet="Not landed yet"/>
             </Stack>
 
-            <Paper variant="outlined">
-                <Box sx={{px: 2, pt: 2}}>
-                    <Typography variant="h6" component="h2">Delays</Typography>
-                    {departureDelays > 0 && (
-                        <Typography variant="body2" sx={{color: "text.secondary"}}>
-                            A departure delay also moves the expected arrival.
-                        </Typography>
-                    )}
-                </Box>
-                <DelayTable delays={flight.delays} delayCodes={delayCodes}/>
-            </Paper>
+            <DelayPanel flight={flight} delayCodes={delayCodes}/>
         </Stack>
     )
 }
