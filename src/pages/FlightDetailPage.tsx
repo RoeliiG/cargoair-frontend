@@ -1,26 +1,32 @@
 import {Box, Button, Divider, LinearProgress, Paper, Skeleton, Stack, Typography} from "@mui/material"
 import {isAxiosError} from "axios"
 import {Link, useParams} from "react-router"
-import {ErrorState} from "../components/common/ErrorState.tsx"
+import {ErrorState} from "../components/ui/ErrorState.tsx"
 import {DelayTable} from "../components/flights/DelayTable.tsx"
 import {FlightStateChip} from "../components/flights/FlightStateChip.tsx"
 import {MovementPanel} from "../components/flights/MovementPanel.tsx"
+import {useDelayCodes} from "../hooks/useDelayCodes.ts"
 import {useFlight} from "../hooks/useFlights.ts"
+import {errorMessage} from "../utils/errorMessage.ts"
 import {formatDate, timeZoneLabel} from "../utils/time.ts"
 
 export function FlightDetailPage() {
     const {id = ""} = useParams()
     const {isPending, isError, isFetching, error, flight, refetch} = useFlight(id)
+    const {delayCodes} = useDelayCodes()
 
-    if (isError) {
-        const notFound = isAxiosError(error) && error.response?.status === 404
+    // a failed poll keeps the flight on screen, the next poll tries again
+    if (isError && !flight) {
+        // 400: the id in the URL is not a valid id, for the user that is the same as not found
+        const status = isAxiosError(error) ? error.response?.status : undefined
+        const notFound = status === 404 || status === 400
         return (
             <Stack spacing={2} sx={{alignItems: "flex-start"}}>
                 {notFound ? (
                     <Typography>This flight does not exist (any more).</Typography>
                 ) : (
                     <Box sx={{alignSelf: "stretch"}}>
-                        <ErrorState message="The flight could not be loaded." onRetry={refetch}/>
+                        <ErrorState message={errorMessage(error, "The flight could not be loaded.")} onRetry={refetch}/>
                     </Box>
                 )}
                 <Button component={Link} to="/flights">Back to the flights</Button>
@@ -85,7 +91,7 @@ export function FlightDetailPage() {
                         </Typography>
                     )}
                 </Box>
-                <DelayTable delays={flight.delays}/>
+                <DelayTable delays={flight.delays} delayCodes={delayCodes}/>
             </Paper>
         </Stack>
     )

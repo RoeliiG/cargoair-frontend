@@ -1,4 +1,4 @@
-import {backend} from "./backend.ts"
+import {backend} from "../lib/backend.ts"
 import type {DelayCode} from "../model/DelayCode.ts"
 
 export async function getDelayCodes() {

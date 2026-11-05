@@ -1,4 +1,4 @@
-import {backend} from "./backend.ts"
+import {backend} from "../lib/backend.ts"
 import type {Flight, FlightSearch, FlightSummary} from "../model/Flight.ts"
 
 export async function getFlights(search: FlightSearch) {

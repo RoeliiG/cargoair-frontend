@@ -1,7 +1,7 @@
 import {Box, Link as MuiLink, Skeleton, Table, TableBody, TableCell, TableHead, TableRow, Typography} from "@mui/material"
 import {Link, useNavigate} from "react-router"
-import type {FlightSummary} from "../../model/Flight.ts"
-import {FlightStateChip} from "./FlightStateChip.tsx"
+import type {FlightSummary} from "../../../model/Flight.ts"
+import {FlightStateChip} from "../FlightStateChip.tsx"
 import {FlightTime} from "./FlightTime.tsx"
 
 // the aircraft and state columns do not fit on a phone, there the state goes under the flight number

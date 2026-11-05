@@ -1,5 +1,5 @@
 import {Typography} from "@mui/material"
-import {daysBetween, formatTime} from "../../utils/time.ts"
+import {daysBetween, formatTime} from "../../../utils/time.ts"
 
 interface FlightTimeProps {
     scheduled: string

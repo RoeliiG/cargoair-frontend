@@ -1,10 +1,13 @@
 import {Table, TableBody, TableCell, TableHead, TableRow, Typography} from "@mui/material"
+import type {DelayCode} from "../../model/DelayCode.ts"
 import type {Delay} from "../../model/Flight.ts"
-import {useDelayCodes} from "../../hooks/useDelayCodes.ts"
 
-export function DelayTable({delays}: { delays: Delay[] }) {
-    const {delayCodes} = useDelayCodes()
+interface DelayTableProps {
+    delays: Delay[]
+    delayCodes?: DelayCode[]
+}
 
+export function DelayTable({delays, delayCodes}: DelayTableProps) {
     function codeName(code: number) {
         return delayCodes?.find(delayCode => delayCode.code === code)?.description
     }
