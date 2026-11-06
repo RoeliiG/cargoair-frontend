@@ -25,3 +25,13 @@ export async function removeDelay(flightId: string, delayId: string) {
     const response = await backend.delete<Flight>(`/flights/${flightId}/delays/${delayId}`)
     return response.data
 }
+
+export async function recordActualDeparture(flightId: string, atd: string) {
+    const response = await backend.post<Flight>(`/flights/${flightId}/actual-departure`, {atd})
+    return response.data
+}
+
+export async function recordActualArrival(flightId: string, ata: string) {
+    const response = await backend.post<Flight>(`/flights/${flightId}/actual-arrival`, {ata})
+    return response.data
+}

@@ -1,5 +1,5 @@
 import type {z} from "zod"
-import type {delayFormSchema} from "./schemas.ts"
+import type {actualTimeFormSchema, delayFormSchema} from "./schemas.ts"
 
 export const flightStates = ["SCHEDULED", "DEPARTED", "LANDED"] as const
 
@@ -49,6 +49,13 @@ export type DelayChange = Pick<Delay, "minutes" | "description">
 // the backend checks the same: departure delays are fixed once departed, arrival delays once landed
 export function canChangeDelays(state: FlightState, kind: DelayKind) {
     return kind === "DEPARTURE" ? state === "SCHEDULED" : state !== "LANDED"
+}
+
+export type ActualTimeFormData = z.infer<typeof actualTimeFormSchema>
+
+// the backend checks the same: departing needs the final load, landing needs the departure
+export function canRecordActualTime(flight: FlightSummary, kind: DelayKind) {
+    return kind === "DEPARTURE" ? flight.state === "SCHEDULED" && flight.finalLoadReceived : flight.state === "DEPARTED"
 }
 
 export interface FlightSearch {
