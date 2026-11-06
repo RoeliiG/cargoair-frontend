@@ -36,3 +36,25 @@ export function daysBetween(from: string, to: string) {
 export function minutesBetween(from: string, to: string) {
     return Math.round((Date.parse(to) - Date.parse(from)) / (60 * 1000))
 }
+
+// sv-SE writes "yyyy-mm-dd hh:mm", almost the value a datetime-local input uses
+const inputFormat = new Intl.DateTimeFormat("sv-SE", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+})
+
+// a moment as the value of a datetime-local input, in Brussels time
+export function toInputValue(instant: Date) {
+    return inputFormat.format(instant).replace(" ", "T")
+}
+
+// how far Brussels is ahead of UTC at that moment (1 or 2 hours)
+function brusselsOffset(time: number) {
+    return Date.parse(`${toInputValue(new Date(time))}Z`) - time
+}
+
+// the value of a datetime-local input (Brussels time) as an ISO string in UTC
+export function fromInputValue(value: string) {
+    const asUtc = Date.parse(`${value}Z`)
+    // the offset is checked twice because it changes on the nights the clocks change
+    return new Date(asUtc - brusselsOffset(asUtc - brusselsOffset(asUtc))).toISOString()
+}

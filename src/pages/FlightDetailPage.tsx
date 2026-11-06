@@ -1,13 +1,16 @@
 import {Box, Button, Divider, LinearProgress, Skeleton, Stack, Typography} from "@mui/material"
 import {isAxiosError} from "axios"
+import {useState} from "react"
 import {Link, useParams} from "react-router"
 import {ErrorState} from "../components/ui/ErrorState.tsx"
+import {ActualTimeDialog} from "../components/flights/ActualTimeDialog.tsx"
 import {DelayPanel} from "../components/flights/DelayPanel/DelayPanel.tsx"
 import {FlightStateChip} from "../components/flights/FlightStateChip.tsx"
 import {LoadCard} from "../components/load/LoadCard.tsx"
 import {MovementPanel} from "../components/flights/MovementPanel.tsx"
 import {useDelayCodes} from "../hooks/useDelayCodes.ts"
 import {useFlight} from "../hooks/useFlights.ts"
+import {canRecordActualTime, type DelayKind} from "../model/Flight.ts"
 import {errorMessage} from "../utils/errorMessage.ts"
 import {formatDate, timeZoneLabel} from "../utils/time.ts"
 
@@ -15,6 +18,7 @@ export function FlightDetailPage() {
     const {id = ""} = useParams()
     const {isPending, isError, isFetching, error, flight, refetch} = useFlight(id)
     const {delayCodes} = useDelayCodes()
+    const [recording, setRecording] = useState<DelayKind | null>(null)
 
     // a failed poll keeps the flight on screen, the next poll tries again
     if (isError && !flight) {
@@ -76,14 +80,39 @@ export function FlightDetailPage() {
                             ? "Final load received"
                             : "Final load not received yet, the flight cannot depart before it is"}
                     </Typography>
+                    {canRecordActualTime(flight, "DEPARTURE") && (
+                        <Button variant="outlined" onClick={() => setRecording("DEPARTURE")} sx={{mt: 2}}>
+                            Record actual departure
+                        </Button>
+                    )}
                 </MovementPanel>
                 <MovementPanel title="Arrival" airport={flight.arrivalAirport} scheduled={flight.sta}
-                               estimated={flight.eta} actual={flight.ata} notYet="Not landed yet"/>
+                               estimated={flight.eta} actual={flight.ata} notYet="Not landed yet">
+                    {flight.state === "SCHEDULED" && (
+                        <>
+                            <Divider sx={{my: 2}}/>
+                            <Typography variant="body2" sx={{color: "text.secondary"}}>
+                                The arrival can be recorded once the flight has departed
+                            </Typography>
+                        </>
+                    )}
+                    {canRecordActualTime(flight, "ARRIVAL") && (
+                        <>
+                            <Divider sx={{my: 2}}/>
+                            <Button variant="outlined" onClick={() => setRecording("ARRIVAL")}>
+                                Record actual arrival
+                            </Button>
+                        </>
+                    )}
+                </MovementPanel>
             </Stack>
 
             <DelayPanel flight={flight} delayCodes={delayCodes}/>
 
             <LoadCard flightId={flight.id}/>
+
+            {/* rendered only while open, so the time starts at "now" every time */}
+            {recording && <ActualTimeDialog flight={flight} kind={recording} onClose={() => setRecording(null)}/>}
         </Stack>
     )
 }
