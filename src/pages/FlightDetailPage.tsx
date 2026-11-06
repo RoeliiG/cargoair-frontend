@@ -4,6 +4,7 @@ import {Link, useParams} from "react-router"
 import {ErrorState} from "../components/ui/ErrorState.tsx"
 import {DelayPanel} from "../components/flights/DelayPanel/DelayPanel.tsx"
 import {FlightStateChip} from "../components/flights/FlightStateChip.tsx"
+import {LoadCard} from "../components/load/LoadCard.tsx"
 import {MovementPanel} from "../components/flights/MovementPanel.tsx"
 import {useDelayCodes} from "../hooks/useDelayCodes.ts"
 import {useFlight} from "../hooks/useFlights.ts"
@@ -81,6 +82,8 @@ export function FlightDetailPage() {
             </Stack>
 
             <DelayPanel flight={flight} delayCodes={delayCodes}/>
+
+            <LoadCard flightId={flight.id}/>
         </Stack>
     )
 }
