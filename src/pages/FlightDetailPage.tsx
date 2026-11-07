@@ -1,4 +1,4 @@
-import {Box, Button, Divider, LinearProgress, Skeleton, Stack, Typography} from "@mui/material"
+import {Box, Button, Chip, Divider, LinearProgress, Skeleton, Stack, Typography} from "@mui/material"
 import {isAxiosError} from "axios"
 import {useState} from "react"
 import {Link, useParams} from "react-router"
@@ -10,15 +10,17 @@ import {LoadCard} from "../components/load/LoadCard.tsx"
 import {MovementPanel} from "../components/flights/MovementPanel.tsx"
 import {useDelayCodes} from "../hooks/useDelayCodes.ts"
 import {useFlight} from "../hooks/useFlights.ts"
+import {useRoles} from "../hooks/useRoles.ts"
 import {canRecordActualTime, type DelayKind} from "../model/Flight.ts"
 import {errorMessage} from "../utils/errorMessage.ts"
-import {formatDate, timeZoneLabel} from "../utils/time.ts"
+import {formatDate} from "../utils/time.ts"
 
 export function FlightDetailPage() {
     const {id = ""} = useParams()
     const {isPending, isError, isFetching, error, flight, refetch} = useFlight(id)
     const {delayCodes} = useDelayCodes()
     const [recording, setRecording] = useState<DelayKind | null>(null)
+    const {isFlightPlanner} = useRoles()
 
     // a failed poll keeps the flight on screen, the next poll tries again
     if (isError && !flight) {
@@ -62,11 +64,8 @@ export function FlightDetailPage() {
                 <Stack direction="row" spacing={2} sx={{alignItems: "center", flexWrap: "wrap"}}>
                     <Typography variant="h4" component="h1" sx={{fontWeight: 600}}>{flight.flightNumber}</Typography>
                     <FlightStateChip state={flight.state}/>
+                    <Chip size="small" variant="outlined" label={`Aircraft ${flight.aircraftRegistration}`}/>
                 </Stack>
-                <Typography sx={{color: "text.secondary"}}>
-                    {flight.departureAirport} → {flight.arrivalAirport} · aircraft {flight.aircraftRegistration}
-                    {" "}· times in {timeZoneLabel}
-                </Typography>
             </Box>
 
             <LinearProgress sx={{visibility: isFetching ? "visible" : "hidden"}}/>
@@ -80,7 +79,8 @@ export function FlightDetailPage() {
                             ? "Final load received"
                             : "Final load not received yet, the flight cannot depart before it is"}
                     </Typography>
-                    {canRecordActualTime(flight, "DEPARTURE") && (
+                    {/* the other roles only look, they get no button and no explanation */}
+                    {isFlightPlanner && canRecordActualTime(flight, "DEPARTURE") && (
                         <Button variant="outlined" onClick={() => setRecording("DEPARTURE")} sx={{mt: 2}}>
                             Record actual departure
                         </Button>
@@ -88,7 +88,7 @@ export function FlightDetailPage() {
                 </MovementPanel>
                 <MovementPanel title="Arrival" airport={flight.arrivalAirport} scheduled={flight.sta}
                                estimated={flight.eta} actual={flight.ata} notYet="Not landed yet">
-                    {flight.state === "SCHEDULED" && (
+                    {isFlightPlanner && flight.state === "SCHEDULED" && (
                         <>
                             <Divider sx={{my: 2}}/>
                             <Typography variant="body2" sx={{color: "text.secondary"}}>
@@ -96,7 +96,7 @@ export function FlightDetailPage() {
                             </Typography>
                         </>
                     )}
-                    {canRecordActualTime(flight, "ARRIVAL") && (
+                    {isFlightPlanner && canRecordActualTime(flight, "ARRIVAL") && (
                         <>
                             <Divider sx={{my: 2}}/>
                             <Button variant="outlined" onClick={() => setRecording("ARRIVAL")}>

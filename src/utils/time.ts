@@ -6,7 +6,7 @@ const dayFormat = new Intl.DateTimeFormat("en-GB", {timeZone, weekday: "short", 
 // en-CA writes dates as yyyy-mm-dd
 const isoDateFormat = new Intl.DateTimeFormat("en-CA", {timeZone})
 
-export const timeZoneLabel = "Brussels local time"
+export const timeZoneLabel = "Brussels time"
 
 export function formatTime(instant: string) {
     return timeFormat.format(new Date(instant))

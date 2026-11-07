@@ -1,6 +1,6 @@
 import {Typography} from "@mui/material"
 import type {Load} from "../../model/Load.ts"
-import {formatDay, formatTime} from "../../utils/time.ts"
+import {formatDay, formatTime, timeZoneLabel} from "../../utils/time.ts"
 
 interface LoadingWindowProps {
     load: Load
@@ -38,5 +38,5 @@ export function LoadingWindow({load, loadedAt}: LoadingWindowProps) {
 }
 
 function at(instant: string) {
-    return `${formatTime(instant)} ${formatDay(instant)}`
+    return `${formatTime(instant)} ${formatDay(instant)} (${timeZoneLabel})`
 }
