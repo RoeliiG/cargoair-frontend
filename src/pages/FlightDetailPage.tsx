@@ -79,19 +79,16 @@ export function FlightDetailPage() {
                             ? "Final load received"
                             : "Final load not received yet, the flight cannot depart before it is"}
                     </Typography>
-                    {canRecordActualTime(flight, "DEPARTURE") && (isFlightPlanner ? (
+                    {/* the other roles only look, they get no button and no explanation */}
+                    {isFlightPlanner && canRecordActualTime(flight, "DEPARTURE") && (
                         <Button variant="outlined" onClick={() => setRecording("DEPARTURE")} sx={{mt: 2}}>
                             Record actual departure
                         </Button>
-                    ) : (
-                        <Typography variant="body2" sx={{color: "text.secondary", mt: 2}}>
-                            Only a flight planner can record the actual departure
-                        </Typography>
-                    ))}
+                    )}
                 </MovementPanel>
                 <MovementPanel title="Arrival" airport={flight.arrivalAirport} scheduled={flight.sta}
                                estimated={flight.eta} actual={flight.ata} notYet="Not landed yet">
-                    {flight.state === "SCHEDULED" && (
+                    {isFlightPlanner && flight.state === "SCHEDULED" && (
                         <>
                             <Divider sx={{my: 2}}/>
                             <Typography variant="body2" sx={{color: "text.secondary"}}>
@@ -99,18 +96,12 @@ export function FlightDetailPage() {
                             </Typography>
                         </>
                     )}
-                    {canRecordActualTime(flight, "ARRIVAL") && (
+                    {isFlightPlanner && canRecordActualTime(flight, "ARRIVAL") && (
                         <>
                             <Divider sx={{my: 2}}/>
-                            {isFlightPlanner ? (
-                                <Button variant="outlined" onClick={() => setRecording("ARRIVAL")}>
-                                    Record actual arrival
-                                </Button>
-                            ) : (
-                                <Typography variant="body2" sx={{color: "text.secondary"}}>
-                                    Only a flight planner can record the actual arrival
-                                </Typography>
-                            )}
+                            <Button variant="outlined" onClick={() => setRecording("ARRIVAL")}>
+                                Record actual arrival
+                            </Button>
                         </>
                     )}
                 </MovementPanel>

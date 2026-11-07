@@ -42,11 +42,6 @@ export function DelayPanel({flight, delayCodes}: DelayPanelProps) {
                             A departure delay also moves the expected arrival.
                         </Typography>
                     )}
-                    {!isFlightPlanner && (
-                        <Typography variant="body2" sx={{color: "text.secondary"}}>
-                            Only a flight planner can register or change delays.
-                        </Typography>
-                    )}
                     {isFlightPlanner && flight.state === "DEPARTED" && (
                         <Typography variant="body2" sx={{color: "text.secondary"}}>
                             The flight has departed: departure delays are fixed, arrival delays can still change.
