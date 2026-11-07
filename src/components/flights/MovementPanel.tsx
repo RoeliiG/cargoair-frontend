@@ -1,6 +1,6 @@
 import {Box, Paper, Stack, Typography} from "@mui/material"
 import type {ReactNode} from "react"
-import {formatDay, formatTime, minutesBetween} from "../../utils/time.ts"
+import {formatDay, formatTime, minutesBetween, timeZoneLabel} from "../../utils/time.ts"
 
 interface MovementPanelProps {
     title: string
@@ -18,7 +18,7 @@ export function MovementPanel({title, airport, scheduled, estimated, actual, not
 
     return (
         <Paper variant="outlined" sx={{p: 2.5, flex: 1}}>
-            <Typography variant="overline" sx={{color: "text.secondary"}}>{title}</Typography>
+            <Typography variant="overline" sx={{color: "text.secondary"}}>{title} · {timeZoneLabel}</Typography>
             <Typography variant="h5" component="p" sx={{fontWeight: 600, mb: 2}}>{airport}</Typography>
             <Stack spacing={1.5}>
                 <TimeRow label="Scheduled" time={scheduled}/>

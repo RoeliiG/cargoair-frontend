@@ -1,6 +1,7 @@
 import {Box, Link as MuiLink, Skeleton, Table, TableBody, TableCell, TableHead, TableRow, Typography} from "@mui/material"
 import {Link, useNavigate} from "react-router"
 import type {FlightSummary} from "../../../model/Flight.ts"
+import {timeZoneLabel} from "../../../utils/time.ts"
 import {FlightStateChip} from "../FlightStateChip.tsx"
 import {FlightTime} from "./FlightTime.tsx"
 
@@ -21,8 +22,14 @@ export function FlightTable({flights, isPending}: FlightTableProps) {
             <TableHead>
                 <TableRow>
                     <TableCell>Flight</TableCell>
-                    <TableCell>Departure</TableCell>
-                    <TableCell>Arrival</TableCell>
+                    <TableCell>
+                        Departure
+                        <Typography variant="caption" sx={{display: "block", color: "text.secondary"}}>{timeZoneLabel}</Typography>
+                    </TableCell>
+                    <TableCell>
+                        Arrival
+                        <Typography variant="caption" sx={{display: "block", color: "text.secondary"}}>{timeZoneLabel}</Typography>
+                    </TableCell>
                     <TableCell sx={wideOnly}>Aircraft</TableCell>
                     <TableCell sx={wideOnly}>State</TableCell>
                 </TableRow>

@@ -1,6 +1,7 @@
 import {Box, Button, Paper, Stack, Typography} from "@mui/material"
 import {useState} from "react"
 import {useRemoveDelay} from "../../../hooks/useDelays.ts"
+import {useRoles} from "../../../hooks/useRoles.ts"
 import type {DelayCode} from "../../../model/DelayCode.ts"
 import {canChangeDelays, type Delay, type DelayKind, delayKindLabels, type Flight} from "../../../model/Flight.ts"
 import {errorMessage} from "../../../utils/errorMessage.ts"
@@ -20,8 +21,10 @@ export function DelayPanel({flight, delayCodes}: DelayPanelProps) {
     const [editing, setEditing] = useState<Delay | null>(null)
     const [removing, setRemoving] = useState<Delay | null>(null)
     const {removeDelay, isPending: isRemoving, error: removeError, reset: resetRemove} = useRemoveDelay(flight.id)
+    const {isFlightPlanner} = useRoles()
 
-    const editableKinds = delayKinds.filter(kind => canChangeDelays(flight.state, kind))
+    // the other roles only look at the delays, the backend refuses their changes too
+    const editableKinds = isFlightPlanner ? delayKinds.filter(kind => canChangeDelays(flight.state, kind)) : []
     const hasDepartureDelays = flight.delays.some(delay => delay.kind === "DEPARTURE")
 
     function closeRemove() {
@@ -39,12 +42,17 @@ export function DelayPanel({flight, delayCodes}: DelayPanelProps) {
                             A departure delay also moves the expected arrival.
                         </Typography>
                     )}
-                    {flight.state === "DEPARTED" && (
+                    {!isFlightPlanner && (
+                        <Typography variant="body2" sx={{color: "text.secondary"}}>
+                            Only a flight planner can register or change delays.
+                        </Typography>
+                    )}
+                    {isFlightPlanner && flight.state === "DEPARTED" && (
                         <Typography variant="body2" sx={{color: "text.secondary"}}>
                             The flight has departed: departure delays are fixed, arrival delays can still change.
                         </Typography>
                     )}
-                    {flight.state === "LANDED" && (
+                    {isFlightPlanner && flight.state === "LANDED" && (
                         <Typography variant="body2" sx={{color: "text.secondary"}}>
                             The flight has landed: its delays can no longer change.
                         </Typography>

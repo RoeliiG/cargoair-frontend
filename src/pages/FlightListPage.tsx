@@ -1,11 +1,11 @@
-import {Box, Button, LinearProgress, Paper, Stack, Typography} from "@mui/material"
+import {Button, LinearProgress, Paper, Stack, Typography} from "@mui/material"
 import {ErrorState} from "../components/ui/ErrorState.tsx"
 import {FlightSearchForm} from "../components/flights/FlightSearchForm.tsx"
 import {FlightTable} from "../components/flights/FlightTable/FlightTable.tsx"
 import {useFlights} from "../hooks/useFlights.ts"
 import {useFlightSearchParams} from "../hooks/useFlightSearchParams.ts"
 import {errorMessage} from "../utils/errorMessage.ts"
-import {formatDate, timeZoneLabel, todayInBrussels} from "../utils/time.ts"
+import {formatDate, todayInBrussels} from "../utils/time.ts"
 
 export function FlightListPage() {
     const {search, applySearch} = useFlightSearchParams()
@@ -18,12 +18,7 @@ export function FlightListPage() {
 
     return (
         <Stack spacing={3}>
-            <Box>
-                <Typography variant="h4" component="h1">Flights</Typography>
-                <Typography sx={{color: "text.secondary"}}>
-                    {formatDate(search.date)}, sorted by scheduled departure. Times in {timeZoneLabel}.
-                </Typography>
-            </Box>
+            <Typography variant="h4" component="h1">Flights</Typography>
 
             {/* a new key when the URL changes (back button, Today) so the form shows the new search */}
             <FlightSearchForm key={JSON.stringify(search)} search={search} onSearch={applySearch}

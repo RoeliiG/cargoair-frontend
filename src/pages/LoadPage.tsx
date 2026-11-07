@@ -11,7 +11,6 @@ import {ConfirmDialog} from "../components/ui/ConfirmDialog.tsx"
 import {ErrorState} from "../components/ui/ErrorState.tsx"
 import {useCheckLoad, useDeclareFinal, useFloorPlan, useGivePosition, useLoad, useTakeOffDeck} from "../hooks/useLoad.ts"
 import {errorMessage} from "../utils/errorMessage.ts"
-import {formatDate, timeZoneLabel} from "../utils/time.ts"
 
 export function LoadPage() {
     const {id = ""} = useParams()
@@ -113,10 +112,6 @@ export function LoadPage() {
                     ← Flight {load.flightNumber}
                 </Button>
                 <Typography variant="h4" component="h1" sx={{fontWeight: 600}}>Load {load.flightNumber}</Typography>
-                <Typography sx={{color: "text.secondary"}}>
-                    {load.departureAirport} → {load.destination} · {formatDate(load.scheduledDepartureDate)}
-                    {" "}· times in {timeZoneLabel}
-                </Typography>
             </Box>
 
             <LinearProgress sx={{visibility: isFetching || isChanging ? "visible" : "hidden"}}/>
