@@ -3,6 +3,7 @@ import {zodResolver} from "@hookform/resolvers/zod"
 import {Controller, useForm} from "react-hook-form"
 import {z} from "zod"
 import {type FlightSearch, flightStateLabels, flightStates} from "../../model/Flight.ts"
+import {addDays} from "../../utils/time.ts"
 
 const airportCode = z.string().trim().regex(/^([A-Za-z]{3})?$/, "Use the 3-letter IATA code")
 
@@ -23,7 +24,7 @@ interface FlightSearchFormProps {
 }
 
 export function FlightSearchForm({search, onSearch, onClear}: FlightSearchFormProps) {
-    const {register, control, handleSubmit, formState: {errors}} = useForm<SearchFormValues>({
+    const {register, control, handleSubmit, getValues, setValue, formState: {errors}} = useForm<SearchFormValues>({
         resolver: zodResolver(searchSchema),
         defaultValues: {
             date: search.date,
@@ -45,12 +46,23 @@ export function FlightSearchForm({search, onSearch, onClear}: FlightSearchFormPr
         })
     }
 
+    function changeDay(days: number) {
+        setValue("date", addDays(getValues("date") || search.date, days))
+        handleSubmit(onSubmit)()
+    }
+
     return (
         <Stack component="form" onSubmit={handleSubmit(onSubmit)} noValidate
                direction={{xs: "column", md: "row"}} spacing={2} sx={{alignItems: {md: "flex-start"}}}>
-            <TextField label="Date" type="date" size="small" {...register("date")}
-                       error={!!errors.date} helperText={errors.date?.message}
-                       slotProps={{inputLabel: {shrink: true}}}/>
+            <Stack direction="row" spacing={0.5}>
+                <Button aria-label="Previous day" variant="outlined" onClick={() => changeDay(-1)}
+                        sx={{minWidth: 40, px: 0}}>‹</Button>
+                <TextField label="Date" type="date" size="small" {...register("date")}
+                           error={!!errors.date} helperText={errors.date?.message}
+                           slotProps={{inputLabel: {shrink: true}}} sx={{flex: 1, minWidth: 150}}/>
+                <Button aria-label="Next day" variant="outlined" onClick={() => changeDay(1)}
+                        sx={{minWidth: 40, px: 0}}>›</Button>
+            </Stack>
             <TextField label="Flight number" size="small" placeholder="HJ221" {...register("flightNumber")}/>
             <Stack direction="row" spacing={2}>
                 <TextField label="From" size="small" placeholder="BRU" {...register("departureAirport")}

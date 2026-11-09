@@ -130,7 +130,7 @@ export function LoadPage() {
                     <Typography variant="h6" component="h2">Main deck</Typography>
                     {canChange && (
                         <Typography variant="body2" sx={{color: "text.secondary", mb: 1}}>
-                            Tap a ULD, then tap a free position to put it there.
+                            Tap a ULD, then tap a free position to put it there. To move a ULD, tap it on the deck first.
                         </Typography>
                     )}
                     <DeckView floorPlan={floorPlanQuery.floorPlan} ulds={load.ulds} destination={load.destination}

@@ -26,6 +26,13 @@ export function todayInBrussels() {
     return isoDateFormat.format(new Date())
 }
 
+// works in UTC, so the nights the clocks change are still one day
+export function addDays(date: string, days: number) {
+    const day = new Date(date)
+    day.setUTCDate(day.getUTCDate() + days)
+    return day.toISOString().slice(0, 10)
+}
+
 // how many local days later "to" is than "from", for the +1 after a time
 export function daysBetween(from: string, to: string) {
     const fromDay = Date.parse(isoDateFormat.format(new Date(from)))
