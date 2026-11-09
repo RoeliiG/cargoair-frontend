@@ -10,6 +10,7 @@ import {LoadingWindow} from "../components/load/LoadingWindow.tsx"
 import {ConfirmDialog} from "../components/ui/ConfirmDialog.tsx"
 import {ErrorState} from "../components/ui/ErrorState.tsx"
 import {useCheckLoad, useDeclareFinal, useFloorPlan, useGivePosition, useLoad, useTakeOffDeck} from "../hooks/useLoad.ts"
+import {useRoles} from "../hooks/useRoles.ts"
 import {errorMessage} from "../utils/errorMessage.ts"
 
 export function LoadPage() {
@@ -20,6 +21,7 @@ export function LoadPage() {
     const {isPending: isTakingOff, takeOffDeck} = useTakeOffDeck(id)
     const {isPending: isChecking, checkLoad} = useCheckLoad(id)
     const {isPending: isDeclaring, declareFinal} = useDeclareFinal(id)
+    const {isLoadPlanner} = useRoles()
     const [selectedCode, setSelectedCode] = useState<string | null>(null)
     const [actionError, setActionError] = useState<string | null>(null)
     const [isFinalDialogOpen, setFinalDialogOpen] = useState(false)
@@ -62,7 +64,9 @@ export function LoadPage() {
         )
     }
 
-    const canChange = load.windowOpen && !load.loadFinal && !load.departed
+    const isOpenForChanges = load.windowOpen && !load.loadFinal && !load.departed
+    // the other roles only look at the load, the backend refuses their changes too
+    const canChange = isLoadPlanner && isOpenForChanges
     const isChanging = isPlacing || isTakingOff
     const withoutPosition = load.ulds.filter(uld => uld.position === null)
     const selectedUld = load.ulds.find(uld => uld.code === selectedCode)
@@ -116,6 +120,9 @@ export function LoadPage() {
 
             <LinearProgress sx={{visibility: isFetching || isChanging ? "visible" : "hidden"}}/>
             <LoadingWindow load={load} loadedAt={loadedAt}/>
+            {!isLoadPlanner && isOpenForChanges && (
+                <Typography sx={{color: "text.secondary"}}>Only a load planner can change the load.</Typography>
+            )}
             {actionError && <Alert severity="error" onClose={() => setActionError(null)}>{actionError}</Alert>}
 
             <Stack direction={{xs: "column", md: "row"}} spacing={2} sx={{alignItems: {md: "flex-start"}}}>
