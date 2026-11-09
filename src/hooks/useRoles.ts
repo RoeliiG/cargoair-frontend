@@ -8,6 +8,5 @@ export function useRoles() {
     return {
         isFlightPlanner: roles.includes("flight_planner"),
         isLoadPlanner: roles.includes("load_planner"),
-        isAdmin: roles.includes("admin"),
     }
 }

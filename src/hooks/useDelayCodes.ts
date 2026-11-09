@@ -3,10 +3,10 @@ import {getDelayCodes} from "../services/delayCodes.ts"
 
 export function useDelayCodes() {
     // the IATA list never changes while the app runs
-    const {data: delayCodes} = useQuery({
+    const {isError, error, data: delayCodes, refetch} = useQuery({
         queryKey: ["delayCodes"],
         queryFn: getDelayCodes,
         staleTime: Infinity,
     })
-    return {delayCodes}
+    return {isError, error, delayCodes, refetch}
 }

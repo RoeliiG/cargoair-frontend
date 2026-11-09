@@ -120,6 +120,10 @@ export function LoadPage() {
 
             <LinearProgress sx={{visibility: isFetching || isChanging ? "visible" : "hidden"}}/>
             <LoadingWindow load={load} loadedAt={loadedAt}/>
+            {isError && (
+                <ErrorState message={errorMessage(error, "The load could not be refreshed, this may be old data.")}
+                            onRetry={refetch}/>
+            )}
             {!isLoadPlanner && isOpenForChanges && (
                 <Typography sx={{color: "text.secondary"}}>Only a load planner can change the load.</Typography>
             )}

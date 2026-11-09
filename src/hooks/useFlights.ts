@@ -4,10 +4,12 @@ import type {FlightSearch} from "../model/Flight.ts"
 
 export function useFlights(search: FlightSearch) {
     // keepPreviousData: the old list stays visible while a new search loads
+    // poll, so delays registered by another planner show up without a reload
     const {isPending, isError, isFetching, error, data: flights, refetch} = useQuery({
         queryKey: ["flights", search],
         queryFn: () => getFlights(search),
         placeholderData: keepPreviousData,
+        refetchInterval: 30_000,
     })
     return {isPending, isError, isFetching, error, flights, refetch}
 }

@@ -1,11 +1,12 @@
 import {Box, Button, Paper, Stack, Typography} from "@mui/material"
 import {useState} from "react"
+import {useDelayCodes} from "../../../hooks/useDelayCodes.ts"
 import {useRemoveDelay} from "../../../hooks/useDelays.ts"
 import {useRoles} from "../../../hooks/useRoles.ts"
-import type {DelayCode} from "../../../model/DelayCode.ts"
 import {canChangeDelays, type Delay, type DelayKind, delayKindLabels, type Flight} from "../../../model/Flight.ts"
 import {errorMessage} from "../../../utils/errorMessage.ts"
 import {ConfirmDialog} from "../../ui/ConfirmDialog.tsx"
+import {ErrorState} from "../../ui/ErrorState.tsx"
 import {DelayDialog} from "./DelayDialog.tsx"
 import {DelayTable} from "./DelayTable.tsx"
 
@@ -13,10 +14,10 @@ const delayKinds: DelayKind[] = ["DEPARTURE", "ARRIVAL"]
 
 interface DelayPanelProps {
     flight: Flight
-    delayCodes?: DelayCode[]
 }
 
-export function DelayPanel({flight, delayCodes}: DelayPanelProps) {
+export function DelayPanel({flight}: DelayPanelProps) {
+    const {isError: codesFailed, error: codesError, delayCodes, refetch: refetchCodes} = useDelayCodes()
     const [isRegistering, setIsRegistering] = useState(false)
     const [editing, setEditing] = useState<Delay | null>(null)
     const [removing, setRemoving] = useState<Delay | null>(null)
@@ -60,6 +61,13 @@ export function DelayPanel({flight, delayCodes}: DelayPanelProps) {
                     </Button>
                 )}
             </Stack>
+
+            {codesFailed && (
+                <Box sx={{px: 2, pt: 2}}>
+                    <ErrorState message={errorMessage(codesError, "The delay codes could not be loaded.")}
+                                onRetry={refetchCodes}/>
+                </Box>
+            )}
 
             <DelayTable delays={flight.delays} delayCodes={delayCodes} editableKinds={editableKinds}
                         onEdit={setEditing} onRemove={setRemoving}/>

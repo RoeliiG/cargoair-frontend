@@ -8,7 +8,6 @@ import {DelayPanel} from "../components/flights/DelayPanel/DelayPanel.tsx"
 import {FlightStateChip} from "../components/flights/FlightStateChip.tsx"
 import {LoadCard} from "../components/load/LoadCard.tsx"
 import {MovementPanel} from "../components/flights/MovementPanel.tsx"
-import {useDelayCodes} from "../hooks/useDelayCodes.ts"
 import {useFlight} from "../hooks/useFlights.ts"
 import {useRoles} from "../hooks/useRoles.ts"
 import {canRecordActualTime, type DelayKind} from "../model/Flight.ts"
@@ -18,7 +17,6 @@ import {formatDate} from "../utils/time.ts"
 export function FlightDetailPage() {
     const {id = ""} = useParams()
     const {isPending, isError, isFetching, error, flight, refetch} = useFlight(id)
-    const {delayCodes} = useDelayCodes()
     const [recording, setRecording] = useState<DelayKind | null>(null)
     const {isFlightPlanner} = useRoles()
 
@@ -69,6 +67,10 @@ export function FlightDetailPage() {
             </Box>
 
             <LinearProgress sx={{visibility: isFetching ? "visible" : "hidden"}}/>
+            {isError && (
+                <ErrorState message={errorMessage(error, "The flight could not be refreshed, this may be old data.")}
+                            onRetry={refetch}/>
+            )}
 
             <Stack direction={{xs: "column", md: "row"}} spacing={2}>
                 <MovementPanel title="Departure" airport={flight.departureAirport} scheduled={flight.std}
@@ -107,7 +109,7 @@ export function FlightDetailPage() {
                 </MovementPanel>
             </Stack>
 
-            <DelayPanel flight={flight} delayCodes={delayCodes}/>
+            <DelayPanel flight={flight}/>
 
             <LoadCard flightId={flight.id}/>
 

@@ -30,7 +30,11 @@ interface NewPosition {
 // every change answers with the new load, checks included, so the screen shows it right away
 function useShowNewLoad(flightId: string) {
     const queryClient = useQueryClient()
-    return (load: Load) => queryClient.setQueryData(["load", flightId], load)
+    return async (load: Load) => {
+        // stop a poll that started before the change, else its old answer comes in after it
+        await queryClient.cancelQueries({queryKey: ["load", flightId]})
+        queryClient.setQueryData(["load", flightId], load)
+    }
 }
 
 export function useGivePosition(flightId: string) {
