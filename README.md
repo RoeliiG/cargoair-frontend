@@ -1,36 +1,62 @@
-# Cargo Air frontend
+# CargoAir Frontend
 
-React app for the flight planners and load planners of Programming 6.
+## Challenges & Accomplishments
 
-## Requirements
+### Challenges
 
-- Node.js 24 and pnpm
-- The backend with its infrastructure and Keycloak running, see the backend README
+- **The deck.** The floor plan comes from the backend and had to become a top view that also works on a phone, with the door, the blocked ULDs and a clear way to pick and place.
+- **Times.** The backend works in UTC and the planners in Brussels time. Entering a time had to stay correct on the nights the clocks change, whatever time zone the browser is in.
+- **Data that changes while you look at it.** With polling, a screen must keep showing its data during a refresh and still say when a refresh failed.
+- **Login.** Keycloak with PKCE had to work with a page reload, token refresh and React StrictMode, which runs effects twice.
 
-## Running
+### What we are most proud of
 
-```bash
-pnpm install
-pnpm dev
-```
+- The deck shows the load, the blocked ULDs and the results of the checks together, and they update after every change.
+- The search lives in the URL, so a view can be shared and the back button works.
+- When the backend refuses something, the planner sees the reason and keeps what was entered.
 
-The app runs on http://localhost:5173. The defaults work for local development. To change them, copy `.env.example` to `.env.local`.
+---
 
-## Users
+## ✅ Finished Features
 
-The password is `password` for all of them.
+### Everyone
 
-| User | Role | Can do |
-|---|---|---|
-| `flightplanner` | `flight_planner` | register, change and remove delays, record actual times |
-| `loadplanner` | `load_planner` | place ULDs on the deck, check the load, declare it final |
-| `admin` | `admin` | read everything, the policy settings have no screen |
+- [x] Login and logout with Keycloak
+- [x] Flight list that opens on today's flights
+- [x] Searching by flight number, date, departure airport, arrival airport and state
+- [x] Previous and next day buttons next to the date
+- [x] Flight page with the schedule, delays, estimated and actual times and the load
+- [x] All times in Brussels time, and every screen says so
+- [x] Loading, empty and error states on every screen
+- [x] The flight list, an open flight and the load refresh themselves every 30 seconds
 
-## Access checks
+### Flight planner
 
-- `RouteGuard` sends users who are not logged in to Keycloak.
-- `useRoles` hides the actions a role may not use.
-- The backend checks the token and the role on every request, so hiding a button is not the protection.
+- [x] Registering, correcting and removing delays, with the delay code chosen from the IATA list
+- [x] Recording the actual departure and arrival
+
+### Load planner
+
+- [x] Top view of the deck with its positions and cargo door
+- [x] Seeing whether the loading window is open and when it closes
+- [x] Giving a ULD a position, moving it and taking it off the deck
+- [x] Load checks after every change and on demand, on the deck which ULD is blocked by which
+- [x] Declaring the load final after a confirmation that names the warnings, then a read-only deck
+
+### Access
+
+- [x] Actions a role may not use are not offered, and the backend refuses them too
+
+---
+
+## ❌ Unfinished / Planned Features
+
+- [ ] On a phone, the list of unplaced ULDs above the deck, so picking and placing needs no scrolling
+- [ ] Saying since when the data may be out of date when polling fails
+- [ ] Autoload: proposing positions for the whole load
+- [ ] A day chart with all flights of a day on a timeline
+
+---
 
 ## Usability tests
 
@@ -54,4 +80,3 @@ The password is `password` for all of them.
 - Tested with: automated browser walkthrough at 1440, 1024 and 390 px
 - Feedback: the task was finished every time. The hint on the deck did not say how to move a ULD that already has a position. On a phone the list of unplaced ULDs is below the deck, so picking and placing needs scrolling.
 - Actions: added to the hint that a ULD is moved by tapping it on the deck first. The phone layout is not changed yet.
-
