@@ -24,9 +24,11 @@ export function FlightListPage() {
             <FlightSearchForm key={JSON.stringify(search)} search={search} onSearch={applySearch}
                               onClear={showToday}/>
 
-            {isError ? (
+            {isError && (
                 <ErrorState message={errorMessage(error, "The flights could not be loaded.")} onRetry={refetch}/>
-            ) : flights?.length === 0 ? (
+            )}
+            {/* a failed poll keeps the old list under the error */}
+            {isError && !flights ? null : flights?.length === 0 ? (
                 <Paper variant="outlined" sx={{p: 4, textAlign: "center"}}>
                     <Typography variant="h6" component="p">No flights found</Typography>
                     <Typography sx={{color: "text.secondary", mb: 2}}>
